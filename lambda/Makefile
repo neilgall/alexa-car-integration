@@ -19,7 +19,7 @@ build/lambda-requirements.txt: ../pyproject.toml ../uv.lock
 
 package/.installed: build/lambda-requirements.txt
 	rm -rf package
-	uv pip install --python-platform $(PLATFORM) --python-version $(PY_VERSION) \
+	uv pip install --compile-bytecode --python-platform $(PLATFORM) --python-version $(PY_VERSION) \
 		--target package -r build/lambda-requirements.txt
 	touch $@
 
