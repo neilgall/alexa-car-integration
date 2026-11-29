@@ -1,0 +1,27 @@
+[project]
+name = "alexa-car-integration"
+version = "0.1.0"
+description = "Backend for an Alexa skill controlling a Renault car via AWS IoT"
+readme = "README.md"
+requires-python = ">=3.12"
+# Runtime dependencies for the home-server process (car_iot/).
+dependencies = [
+    "aiohttp==3.9.1",
+    "awscrt==0.20.2",
+    "awsiotsdk==1.21.0",
+    "PyJWT==2.8.0",
+    "renault-api==0.2.1",
+]
+
+[dependency-groups]
+# Packaged into the Alexa-facing Lambda zip by lambda/Makefile.
+lambda = [
+    "ask-sdk-core",
+]
+dev = [
+    "ruff",
+]
+
+[tool.uv]
+# Application, not a library: nothing is built or published.
+package = false

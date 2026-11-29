@@ -271,6 +271,7 @@ def change_shadow_value(value):
 
 
 def connect_iot(update_callback):
+    global mqtt_connection, shadow_client
     # Create a MQTT connection from the command line data
     mqtt_connection = mqtt_connection_builder.mtls_from_path(
         endpoint="aa40w08kkflrp-ats.iot.eu-west-1.amazonaws.com",
@@ -285,7 +286,6 @@ def connect_iot(update_callback):
 
     connected_future = mqtt_connection.connect()
 
-    global shadow_client
     shadow_client = iotshadow.IotShadowClient(mqtt_connection)
 
     # Wait for connection to be fully established.

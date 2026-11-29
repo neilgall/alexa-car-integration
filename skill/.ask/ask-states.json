@@ -1,0 +1,14 @@
+{
+  "askcliStatesVersion": "2020-03-31",
+  "profiles": {
+    "default": {
+      "skillId": "amzn1.ask.skill.a4aea66b-b0fe-472e-8183-cd3f58813d42",
+      "skillMetadata": {
+        "lastDeployHash": "4PPGEead7bbTbDhciC94UEIYwfo=",
+        "lastDeployType": "interaction-model"
+      },
+      "code": {},
+      "deploymentStatus": "COMPLETE"
+    }
+  }
+}

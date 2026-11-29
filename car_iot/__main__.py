@@ -1,7 +1,8 @@
 import asyncio
 import time
-from shadow import connect_iot, change_shadow_value
-from car_iot import enable_heater, get_heater_state
+
+from car_iot.car_iot import enable_heater, get_heater_state
+from car_iot.shadow import change_shadow_value, connect_iot
 
 
 def callback(state: str):
@@ -14,9 +15,13 @@ async def update():
     print(f"Updated shadow state: {state}")
 
 
-if __name__ == "__main__":
+def main():
     connect_iot(callback)
 
     while True:
         asyncio.run(update())
         time.sleep(1800)
+
+
+if __name__ == "__main__":
+    main()

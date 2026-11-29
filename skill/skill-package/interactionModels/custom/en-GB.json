@@ -1,0 +1,193 @@
+{
+  "interactionModel": {
+    "dialog": {
+      "intents": [
+        {
+          "slots": [
+            {
+              "name": "charge_level",
+              "elicitationRequired": true,
+              "validations": [
+                {
+                  "type": "isLessThanOrEqualTo",
+                  "prompt": "Slot.Validation.1300063239859.807530926814.784268828147",
+                  "value": "100"
+                },
+                {
+                  "type": "isGreaterThanOrEqualTo",
+                  "prompt": "Slot.Validation.1300063239859.807530926814.1492160193237",
+                  "value": "60"
+                }
+              ],
+              "type": "AMAZON.NUMBER",
+              "confirmationRequired": false,
+              "prompts": {
+                "elicitation": "Elicit.Slot.1300063239859.807530926814"
+              }
+            },
+            {
+              "name": "date",
+              "elicitationRequired": false,
+              "type": "AMAZON.DATE",
+              "confirmationRequired": false,
+              "prompts": {}
+            }
+          ],
+          "name": "set_charge_target",
+          "delegationStrategy": "ALWAYS",
+          "confirmationRequired": false,
+          "prompts": {}
+        }
+      ],
+      "delegationStrategy": "ALWAYS"
+    },
+    "languageModel": {
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "slots": [],
+          "name": "HelloWorldIntent",
+          "samples": [
+            "hello",
+            "how are you",
+            "say hi world",
+            "say hi",
+            "hi",
+            "say hello world",
+            "say hello"
+          ]
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "slots": [],
+          "name": "enable_hvac",
+          "samples": [
+            "warm up",
+            "turn on the heating",
+            "turn on the heater",
+            "start heating"
+          ]
+        },
+        {
+          "slots": [],
+          "name": "disable_hvac",
+          "samples": [
+            "turn off the heater",
+            "turn off the heating",
+            "stop heating"
+          ]
+        },
+        {
+          "slots": [],
+          "name": "get_battery_level",
+          "samples": [
+            "for the battery charge",
+            "for the current battery level",
+            "what is the battery level"
+          ]
+        },
+        {
+          "slots": [
+            {
+              "name": "charge_level",
+              "type": "AMAZON.NUMBER",
+              "samples": [
+                "{charge_level} percent",
+                "{charge_level}"
+              ]
+            },
+            {
+              "name": "date",
+              "type": "AMAZON.DATE"
+            }
+          ],
+          "name": "set_charge_target",
+          "samples": [
+            "charge to {charge_level} percent",
+            "charge the battery to {charge_level} percent",
+            "charge to {charge_level}",
+            "charge to {charge_level} by {date}",
+            "be fully charged {date}",
+            "charge the battery to {charge_level} percent {date}",
+            " charge to {charge_level} percent on {date}"
+          ]
+        },
+        {
+          "slots": [],
+          "name": "charge_now",
+          "samples": [
+            "always charge",
+            "charge now",
+            "start charging"
+          ]
+        },
+        {
+          "slots": [],
+          "name": "charge_automatically",
+          "samples": [
+            "charge from solar",
+            "smart charge",
+            "charge automatically"
+          ]
+        },
+        {
+          "slots": [],
+          "name": "charge_on_schedule",
+          "samples": [
+            "use scheduled charging",
+            "charge by schedule"
+          ]
+        }
+      ],
+      "types": [],
+      "invocationName": "my car"
+    },
+    "prompts": [
+      {
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "What is the target charge level?"
+          }
+        ],
+        "id": "Elicit.Slot.1300063239859.807530926814"
+      },
+      {
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "The target charge level must be between sixty and one hundred percent"
+          }
+        ],
+        "id": "Slot.Validation.1300063239859.807530926814.784268828147"
+      },
+      {
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "The target charge level must be between sixty and one hundred percent"
+          }
+        ],
+        "id": "Slot.Validation.1300063239859.807530926814.1492160193237"
+      }
+    ]
+  }
+}

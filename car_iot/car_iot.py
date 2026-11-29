@@ -16,8 +16,8 @@ async def get_heater_state() -> bool:
             return hvac.hvacStatus == "on"
         
         except Exception as e:
-            logging.error("failed to get heater state", e)
-            return false
+            logging.error("failed to get heater state: %s", e)
+            return False
 
 
 async def enable_heater(state: bool):
@@ -31,7 +31,7 @@ async def enable_heater(state: bool):
             print(f"enable_heater({state}) -> {rsp}")
         
         except Exception as e:
-            logging.error("failed to set heater state", e)
+            logging.error("failed to set heater state: %s", e)
 
 
 async def renault_login(websession: ClientSession) -> RenaultVehicle:

@@ -1,31 +1,34 @@
-FUNCTION_ARN := arn:aws:lambda:eu-west-1:188024963716:function:alexa-renault-car-bridge
+# Builds the Alexa-facing Lambda zip. Deployment is done by Terraform (infra/).
+# Dependencies come from the `lambda` dependency group in ../pyproject.toml,
+# installed for the Lambda runtime's platform rather than this machine's.
 ZIP := build/lambda_function.zip
 PKG := build/packages.zip
-SRC := $(shell ls *.py)
+SRC := lambda_function.py
+PY_VERSION := 3.12
+PLATFORM := x86_64-manylinux2014
 
-.PHONY: all
-all: $(ZIP) upload
+.PHONY: all clean
+all: $(ZIP)
 
-.PHONY: clean
 clean:
 	rm -rf build package
 
-build:
+build/lambda-requirements.txt: ../pyproject.toml ../uv.lock
 	mkdir -p build
+	uv export --project .. --frozen --only-group lambda --no-hashes --no-emit-project -o $@
 
-package:
-	mkdir -p package
-	pip install --target ./package ask_sdk_core
+package/.installed: build/lambda-requirements.txt
+	rm -rf package
+	uv pip install --python-platform $(PLATFORM) --python-version $(PY_VERSION) \
+		--target package -r build/lambda-requirements.txt
+	touch $@
 
-$(PKG): build package
+$(PKG): package/.installed
+	mkdir -p build
 	rm -f $@
-	(cd package && zip -r ../$(PKG) .)
+	cd package && zip -qr ../$@ .
 
-$(ZIP): build $(SRC) $(PKG)
+$(ZIP): $(PKG) $(SRC)
+	mkdir -p build
 	cp -f $(PKG) $@
-	zip -r $@ $(SRC)
-
-upload: $(ZIP)
-	aws lambda update-function-code \
-		--function-name $(FUNCTION_ARN) \
-		--zip-file fileb://$^ \
+	zip -q $@ $(SRC)

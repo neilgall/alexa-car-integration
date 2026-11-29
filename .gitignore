@@ -4,3 +4,22 @@
 *.pyc
 __pycache__
 .venv
+# Terraform: state holds the device private key, so never commit it
+infra/.terraform/
+infra/terraform.tfstate
+infra/terraform.tfstate.backup
+infra/terraform.tfvars
+infra/crash.log
+
+# Device certificate and key (written by Terraform, copied to the home server)
+thing.crt
+thing-private.pem.key
+*.key
+*.pem
+
+# Build output
+lambda/build/
+lambda/package/
+
+# uv
+.venv/

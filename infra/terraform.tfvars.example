@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars and fill in. Values shown are the defaults.
+region               = "eu-west-1"
+thing_name           = "car_heater"
+mqtt_client_id       = "car_iot"
+lambda_function_name = "alexa-renault-car-bridge"
+# alexa_skill_id     = "amzn1.ask.skill.xxxxxxxx"
