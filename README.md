@@ -1,8 +1,6 @@
 # Alexa Car Integration
 
-This is the backend for an Alexa skill letting me control my Renault car. The lambda function
-triggered by Alexa updates IoT thing documents, and a backend process I run on a server at home
-monitors these IoT things and invokes the Renault API to apply settings to the car.
+This is the backend for an Alexa skill letting me control my Renault car. The lambda function triggered by Alexa updates IoT thing documents, and a backend process I run on a server at home monitors these IoT things and invokes the Renault API to apply settings to the car.
 
 ## Python environment
 
@@ -23,36 +21,30 @@ Docker builds use the same lock: `docker build -t car-iot .`
 - `skill/`: the Alexa skill manifest and interaction model, deployed with the ask CLI.
 - `car_iot/`: the home-server process that applies settings to the car.
 
+## Prerequisites
+* [uv](https://docs.astral.sh/uv/)
+* Terraform 1.6+
+* aws-cli
+* ask-cli, initialised with an AWS access token
+
 ## Deploying
 
-Prerequisites: [uv](https://docs.astral.sh/uv/), Terraform 1.6+, the AWS CLI with credentials for account 188024963716, and the ask CLI (`npm install -g ask-cli`, then `ask init` once to log in).
+1. Create an Alexa Skill in the developer console to get a skill ID.
 
-1. First time only, import the existing AWS resources (state is created here):
+2. Configure and initialise terraform:
 
        cd infra
        cp terraform.tfvars.example terraform.tfvars   # fill in alexa_skill_id
        terraform init
-       terraform import aws_iot_thing.car_heater car_heater
-       terraform import aws_iot_policy.device car_heater-device        # if it already exists
-       terraform import aws_iam_role.lambda alexa-renault-car-bridge-role
-       terraform import aws_lambda_function.bridge alexa-renault-car-bridge
        cd ..
 
-2. Export the live skill into `skill/` (first time, and after console changes):
-
-       python3 skill/export.py <skill-id> en-GB
-
 3. `make plan`, then `make deploy`. Terraform writes `thing.crt` and `thing-private.pem.key` to the repo root.
+   
+4. `make root-ca` to get the Amazon Root CA file
 
-## Cutover to the new device certificate
+## Deploying the IoT service
 
-The first apply creates a new certificate, so the home server needs the new files.
+1. Copy `thing.crt`, `thing-private.pem.key` and `AmazonRootCA1.pem` to the server
+2. Build the Docker image; the simplest way is just to clone this repo on the server, but you can build it remotely and push to a repository too.
 
-1. Copy `thing.crt`, `thing-private.pem.key` and `AmazonRootCA1.pem` to the server, replacing the old `thing.crt` and key.
-2. Restart the car_iot process and check that it connects and reports its shadow state.
-3. Deactivate and detach the old certificate (use its ID from the IoT console):
-
-       aws iot detach-thing-principal --thing-name car_heater --principal <old-cert-arn>
-       aws iot update-certificate --certificate-id <old-cert-id> --new-status INACTIVE
-
-Terraform state keeps the new key. If the key files are lost, run `terraform taint aws_iot_certificate.device` and apply again, then copy the new files to the server.
+Terraform state keeps the private key, so consider this state sensitive. If the key files are lost, run `terraform taint aws_iot_certificate.device` and apply again, then copy the new files to the server.
