@@ -12,6 +12,7 @@ import ask_sdk_core.utils as ask_utils
 from ask_sdk_core.skill_builder import SkillBuilder
 from ask_sdk_core.dispatch_components import AbstractRequestHandler
 from ask_sdk_core.dispatch_components import AbstractExceptionHandler
+from ask_sdk_core.dispatch_components import AbstractRequestInterceptor
 from ask_sdk_core.handler_input import HandlerInput
 
 from ask_sdk_model import Response
@@ -20,6 +21,28 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 iot_data = boto3.client('iot-data')
+
+
+class LogRequestInterceptor(AbstractRequestInterceptor):
+    """Logs the request type, locale, intent and slot values for every request.
+
+    Deliberately logs no session or user fields, so user IDs and access tokens
+    stay out of CloudWatch.
+    """
+    def process(self, handler_input):
+        request = handler_input.request_envelope.request
+        intent = getattr(request, "intent", None)
+        slots = {}
+        if intent is not None and intent.slots:
+            slots = {name: slot.value for name, slot in intent.slots.items()}
+        logger.info(
+            "request type=%s locale=%s request_id=%s intent=%s slots=%s",
+            request.object_type,
+            getattr(request, "locale", None),
+            request.request_id,
+            intent.name if intent is not None else None,
+            slots,
+        )
 
 
 class LaunchRequestHandler(AbstractRequestHandler):
@@ -169,10 +192,11 @@ class CatchAllExceptionHandler(AbstractExceptionHandler):
 
 
 class HvacIntentHandler(AbstractRequestHandler):
+    """Handler for Hello World Intent."""
+
     IS_ENABLE = ask_utils.is_intent_name("enable_hvac")
     IS_DISABLE = ask_utils.is_intent_name("disable_hvac")
     
-    """Handler for Hello World Intent."""
     def can_handle(self, handler_input):
         # type: (HandlerInput) -> bool
         return HvacIntentHandler.IS_ENABLE(handler_input) or HvacIntentHandler.IS_DISABLE(handler_input)
@@ -182,9 +206,11 @@ class HvacIntentHandler(AbstractRequestHandler):
         if HvacIntentHandler.IS_ENABLE(handler_input):
             desired_state = "on"
             speak_output = "Car heating started"
+            logger.info("start heating")
         else:
             desired_state = "off"
             speak_output = "Car heating stopped"
+            logger.info("stop heating")
             
         desired_shadow = {
             "state": {
@@ -208,6 +234,8 @@ class HvacIntentHandler(AbstractRequestHandler):
 
 
 sb = SkillBuilder()
+
+sb.add_global_request_interceptor(LogRequestInterceptor())
 
 sb.add_request_handler(LaunchRequestHandler())
 sb.add_request_handler(HelloWorldIntentHandler())
